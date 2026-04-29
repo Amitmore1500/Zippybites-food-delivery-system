@@ -1,0 +1,167 @@
+.reviews-page{
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.reviews-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reviews-header p{
+  color: #ff5722;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.reviews-header h2{
+  color: #222;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.reviews-header button{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 6px;
+  background: #ff5722;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 14px;
+}
+
+.reviews-header button:disabled{
+  background: #b8b8b8;
+  cursor: not-allowed;
+}
+
+.reviews-table-wrap{
+  border: 1px solid #eeeeee;
+  border-radius: 8px;
+  background: white;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+}
+
+.reviews-table{
+  overflow-x: auto;
+}
+
+.reviews-table-row{
+  min-width: 980px;
+  display: grid;
+  grid-template-columns: 1.3fr 0.8fr 2.4fr 0.9fr 0.9fr 1fr;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #f1f1f1;
+  color: #555;
+  padding: 14px 16px;
+}
+
+.reviews-table-head{
+  border-radius: 6px;
+  background: #fff4f0;
+  color: #222;
+}
+
+.review-customer-name{
+  color: #222;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.reviews-table-row span{
+  color: #777;
+  font-size: 13px;
+}
+
+.review-rating{
+  color: #ff5722;
+  letter-spacing: 0;
+}
+
+.review-comment{
+  line-height: 1.5;
+}
+
+.review-status{
+  width: fit-content;
+  border-radius: 999px;
+  padding: 6px 10px;
+  text-transform: capitalize;
+}
+
+.review-status.pending{
+  background: #fff7e6;
+  color: #9a6500;
+}
+
+.review-status.approved{
+  background: #eaf8ef;
+  color: #1f7a3f;
+}
+
+.review-status.rejected{
+  background: #fff0f0;
+  color: #c62828;
+}
+
+.review-actions{
+  display: flex;
+  gap: 8px;
+}
+
+.review-actions button{
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.approve-review{
+  background: #eaf8ef;
+  color: #1f7a3f;
+}
+
+.feature-review{
+  background: #fff4f0;
+  color: #ff5722;
+}
+
+.feature-review.active{
+  background: #ff5722;
+  color: white;
+}
+
+.delete-review{
+  background: #fff0f0;
+  color: #d32f2f;
+}
+
+.review-actions button:disabled{
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.reviews-empty-row{
+  color: #777;
+  padding: 24px;
+  text-align: center;
+}
+
+@media (max-width:700px){
+  .reviews-header{
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

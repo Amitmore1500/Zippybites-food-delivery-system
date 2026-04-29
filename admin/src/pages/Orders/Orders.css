@@ -1,0 +1,191 @@
+.order {
+  font-size: 15px;
+}
+
+.order h3 {
+  color: #262626;
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 26px;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.order-item {
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  color: #505050;
+  padding: 24px;
+}
+
+.order-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #f1f1f1;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+}
+
+.order-id {
+  color: #262626;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.order-date {
+  color: #7a7a7a;
+  font-size: 13px;
+  text-align: right;
+}
+
+.order-card-body {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 180px;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.order-parcel-img {
+  width: 52px;
+}
+
+.order-item-food {
+  color: #262626;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.order-customer {
+  margin-top: 18px;
+}
+
+.order-item-name {
+  color: #333333;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.order-item-address,
+.order-item-phone {
+  color: #7a7a7a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.order-item-address {
+  margin-bottom: 8px;
+}
+
+.order-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  text-align: right;
+}
+
+.order-items-count {
+  color: #777777;
+  font-size: 13px;
+}
+
+.order-total {
+  color: #262626;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.order-status-select,
+.order-status-badge {
+  width: 160px;
+  border: none;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  padding: 10px 14px;
+}
+
+.order-status-select {
+  cursor: pointer;
+}
+
+.order-status-badge {
+  display: inline-flex;
+  justify-content: center;
+  text-align: center;
+}
+
+.status-processing {
+  background: #eaf3ff;
+  color: #1d63c8;
+}
+
+.status-pending {
+  background: #fff7e6;
+  color: #9a5b00;
+}
+
+.status-delivered {
+  background: #e9f8ef;
+  color: #21854a;
+}
+
+.status-cancelled {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.status-default {
+  background: #f3f3f3;
+  color: #666666;
+}
+
+@media (max-width: 900px) {
+  .order-item {
+    padding: 18px;
+  }
+
+  .order-card-body {
+    grid-template-columns: 52px 1fr;
+  }
+
+  .order-summary {
+    grid-column: 2;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 600px) {
+  .order-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .order-date {
+    text-align: left;
+  }
+
+  .order-card-body {
+    grid-template-columns: 1fr;
+  }
+
+  .order-summary {
+    grid-column: auto;
+  }
+
+  .order-status-select,
+  .order-status-badge {
+    width: 100%;
+  }
+}

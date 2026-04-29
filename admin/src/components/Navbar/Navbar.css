@@ -1,0 +1,107 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 4%;
+}
+
+.navbar .logo {
+  width: max(10%, 80px);
+}
+
+.profile-menu {
+  position: relative;
+}
+
+.profile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.navbar .profile {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 20;
+  width: 220px;
+  background: #ffffff;
+  border: 1px solid #f1f1f1;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  animation: dropdownFadeIn 0.2s ease forwards;
+  overflow: hidden;
+}
+
+.dropdown-header {
+  padding: 14px 16px 12px;
+}
+
+.dropdown-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.dropdown-header p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #747474;
+}
+
+.dropdown-menu {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.dropdown-menu button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #333333;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: left;
+  padding: 10px 16px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-menu button:hover {
+  background: #fff4f0;
+  color: #ff5722;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: #eeeeee;
+  margin: 6px 0;
+}
+
+.dropdown-menu .logout-option:hover {
+  color: #e53935;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
