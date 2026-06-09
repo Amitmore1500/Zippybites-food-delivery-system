@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import "./MyOrders.css";
 import { StoreContext } from "../../context/StoreContext";
@@ -6,6 +6,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { assets } from "../../assets/frontend_assets/assets";
 import { printInvoice } from "../../utils/printInvoice";
+import OrderTrackingModal from "../../components/OrderTrackingModal/OrderTrackingModal";
 
 const cancelWindowMs = 10 * 60 * 1000;
 
@@ -29,6 +30,7 @@ const MyOrders = () => {
   const [reviewComment, setReviewComment] = useState("");
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
+  const [trackingOrder, setTrackingOrder] = useState(null);
   const invoiceOrderId = location.state?.invoiceOrderId;
 
   const getPaymentLabel = (order) => {
@@ -60,6 +62,19 @@ const MyOrders = () => {
   const handlePrintInvoice = (order) => {
     printInvoice(order, assets.zippybites_logo);
   };
+
+  const handleTrackingOrderUpdate = useCallback((updatedOrder) => {
+    setData((orders) =>
+      orders.map((order) =>
+        order._id === updatedOrder._id ? { ...order, ...updatedOrder } : order
+      )
+    );
+    setTrackingOrder((currentOrder) =>
+      currentOrder?._id === updatedOrder._id
+        ? { ...currentOrder, ...updatedOrder }
+        : currentOrder
+    );
+  }, []);
 
   const submitReview = async (event) => {
     event.preventDefault();
@@ -243,7 +258,7 @@ const MyOrders = () => {
               </p>
               <p className="payment-mode">{getPaymentLabel(order)}</p>
               <div className="order-actions">
-                <button type="button" onClick={fetchOrders}>
+                <button type="button" onClick={() => setTrackingOrder(order)}>
                   Track Order
                 </button>
                 {showCancelButton && (
@@ -268,6 +283,15 @@ const MyOrders = () => {
           );
         })}
       </div>
+
+      <OrderTrackingModal
+        isOpen={Boolean(trackingOrder)}
+        order={trackingOrder}
+        token={token}
+        url={url}
+        onClose={() => setTrackingOrder(null)}
+        onOrderUpdate={handleTrackingOrderUpdate}
+      />
     </div>
   );
 };

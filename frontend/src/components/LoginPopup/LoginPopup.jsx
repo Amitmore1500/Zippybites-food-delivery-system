@@ -38,13 +38,17 @@ const LoginPopup = ({ setShowLogin, onClose }) => {
     } else {
       newUrl += "/api/user/register";
     }
-    const response = await axios.post(newUrl, data);
-    if (response.data.success) {
-      await startUserSession(response.data.token);
-      toast.success("Login Successfully")
-      closePopup();
-    }else{
-      toast.error(response.data.message);
+    try {
+      const response = await axios.post(newUrl, data);
+      if (response.data.success) {
+        await startUserSession(response.data.token);
+        toast.success("Login Successfully")
+        closePopup();
+      }else{
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Authentication failed");
     }
   };
   return (

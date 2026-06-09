@@ -99,6 +99,11 @@ const StoreContextProvider = (props) => {
       });
       toast.error(response.data.message || "Unable to update cart");
     } catch (error) {
+      if (isAuthFailureMessage(error.response?.data?.message)) {
+        handleAuthFailure(error.response.data.message);
+        return false;
+      }
+
       setCartItems((prev) => {
         const next = { ...prev };
         if (!next[itemId] || next[itemId] <= 1) {
@@ -155,6 +160,11 @@ const StoreContextProvider = (props) => {
       setCartItems((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
       toast.error(response.data.message || "Unable to update cart");
     } catch (error) {
+      if (isAuthFailureMessage(error.response?.data?.message)) {
+        handleAuthFailure(error.response.data.message);
+        return;
+      }
+
       setCartItems((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
       toast.error(error.response?.data?.message || "Unable to update cart");
     }
@@ -228,6 +238,11 @@ const StoreContextProvider = (props) => {
         handleAuthFailure(response.data.message);
       }
     } catch (error) {
+      if (isAuthFailureMessage(error.response?.data?.message)) {
+        handleAuthFailure(error.response.data.message);
+        return;
+      }
+
       setCartItems({});
       toast.error(error.response?.data?.message || "Unable to load cart");
     }

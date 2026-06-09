@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 export const orderStatuses = [
   "Pending",
   "Food Processing",
+  "Out For Delivery",
   "Cancelled",
   "Delivered",
 ];

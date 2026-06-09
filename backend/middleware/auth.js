@@ -7,11 +7,11 @@ const authMiddleware = async (req, res, next) => {
   const token = req.headers.token || bearerToken;
 
   if (!token) {
-    return res.json({ success: false, message: "Authentication token missing" });
+    return res.status(401).json({ success: false, message: "Authentication token missing" });
   }
   try {
     if (!process.env.JWT_SECRET) {
-      return res.json({
+      return res.status(500).json({
         success: false,
         message: "JWT_SECRET is not configured in backend/.env",
       });
@@ -29,20 +29,20 @@ const authMiddleware = async (req, res, next) => {
   } catch (error) {
     console.log(error);
     if (error.name === "TokenExpiredError") {
-      return res.json({
+      return res.status(401).json({
         success: false,
         message: "Session expired. Please login again.",
       });
     }
 
     if (error.name === "JsonWebTokenError") {
-      return res.json({
+      return res.status(401).json({
         success: false,
         message: "Invalid session. Please login again.",
       });
     }
 
-    res.json({ success: false, message: "Authentication failed" });
+    res.status(401).json({ success: false, message: "Authentication failed" });
   }
 };
 export default authMiddleware;

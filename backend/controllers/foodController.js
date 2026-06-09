@@ -1,5 +1,6 @@
 import foodModel from "../models/foodModel.js";
 import userModel from "../models/userModel.js";
+import mongoose from "mongoose";
 import fs from "fs";
 
 // add food items
@@ -55,7 +56,7 @@ const removeFood = async (req, res) => {
     const userData = await userModel.findById(userId);
     if (userData && userData.role === "admin") {
       const foodId = req.body.id;
-      if (!foodId) {
+      if (!mongoose.Types.ObjectId.isValid(foodId)) {
         return res.json({ success: false, message: "Food id is required" });
       }
 
@@ -92,7 +93,7 @@ const updateFood = async (req, res) => {
     const userData = await userModel.findById(userId);
     if (userData && userData.role === "admin") {
       const foodId = req.body.id;
-      if (!foodId) {
+      if (!mongoose.Types.ObjectId.isValid(foodId)) {
         return res.json({ success: false, message: "Food id is required" });
       }
 

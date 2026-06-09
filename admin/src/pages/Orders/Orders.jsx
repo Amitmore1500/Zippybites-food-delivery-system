@@ -6,7 +6,7 @@ import { assets } from "../../assets/assets";
 import { StoreContext } from "../../context/StoreContext";
 import { useNavigate } from "react-router-dom";
 
-const statusOptions = ["Pending", "Food Processing", "Delivered"];
+const statusOptions = ["Pending", "Food Processing", "Out For Delivery", "Delivered"];
 
 const normalizeStatus = (status) => {
   if (status === "Awaiting Payment" || status === "pending") {
@@ -17,12 +17,12 @@ const normalizeStatus = (status) => {
     return "Cancelled";
   }
 
-  if (status === "Out for delivery") {
-    return "Food Processing";
-  }
-
-  if (status === "Out for Delivery") {
-    return "Food Processing";
+  if (
+    status === "Out for delivery" ||
+    status === "Out for Delivery" ||
+    status === "Out For Delivery"
+  ) {
+    return "Out For Delivery";
   }
 
   return status;
@@ -32,6 +32,10 @@ const getStatusClass = (status) => {
   const normalizedStatus = normalizeStatus(status);
 
   if (normalizedStatus === "Food Processing") {
+    return "status-processing";
+  }
+
+  if (normalizedStatus === "Out For Delivery") {
     return "status-processing";
   }
 

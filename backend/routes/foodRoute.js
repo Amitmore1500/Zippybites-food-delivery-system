@@ -10,11 +10,22 @@ const foodRouter = express.Router();
 const storage= multer.diskStorage({
     destination:"uploads",
     filename:(req,file,cb)=>{
-        return cb(null,`${Date.now()}${file.originalname}`)
+        const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, "-");
+        return cb(null,`${Date.now()}-${safeName}`)
     }
 })
 
-const upload= multer({storage:storage})
+const upload= multer({
+    storage:storage,
+    limits: { fileSize: 2 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
+            return cb(new Error("Only JPG, PNG and WEBP images are allowed"));
+        }
+
+        cb(null, true);
+    },
+})
 
 foodRouter.post("/add",authMiddleware,upload.single("image"),addFood);
 foodRouter.get("/list",listFood);

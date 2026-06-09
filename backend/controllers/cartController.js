@@ -1,4 +1,15 @@
 import userModel from "../models/userModel.js";
+import foodModel from "../models/foodModel.js";
+import mongoose from "mongoose";
+
+const validateFoodItem = async (itemId) => {
+  if (!mongoose.Types.ObjectId.isValid(itemId)) {
+    return false;
+  }
+
+  const food = await foodModel.exists({ _id: itemId });
+  return Boolean(food);
+};
 
 // add items to user cart
 const addToCart = async (req, res) => {
@@ -8,6 +19,10 @@ const addToCart = async (req, res) => {
 
     if (!itemId) {
       return res.json({ success: false, message: "Item id is required" });
+    }
+
+    if (!(await validateFoodItem(itemId))) {
+      return res.json({ success: false, message: "Food item not found" });
     }
 
     const userData = await userModel.findById(userId);
@@ -38,6 +53,10 @@ const removeFromCart = async (req, res) => {
 
     if (!itemId) {
       return res.json({ success: false, message: "Item id is required" });
+    }
+
+    if (!(await validateFoodItem(itemId))) {
+      return res.json({ success: false, message: "Food item not found" });
     }
 
     const userData = await userModel.findById(userId);

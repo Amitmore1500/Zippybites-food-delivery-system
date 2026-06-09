@@ -19,7 +19,12 @@ const deliveryFee = Number(process.env.DELIVERY_FEE) || 20;
 const cancelWindowMs = 10 * 60 * 1000;
 const onlinePaymentMethods = new Set(["upi", "card", "netbanking"]);
 const supportedPaymentMethods = new Set([...onlinePaymentMethods, "cash"]);
-const adminManagedStatuses = new Set(["Pending", "Food Processing", "Delivered"]);
+const adminManagedStatuses = new Set([
+  "Pending",
+  "Food Processing",
+  "Out For Delivery",
+  "Delivered",
+]);
 const validOrderStatuses = new Set(orderStatuses);
 
 const toPlainId = (id) => String(id);
@@ -45,6 +50,40 @@ const normalizeCartItems = (items) => {
     foodId,
     quantity,
   }));
+};
+
+const validateAddress = (address) => {
+  if (!address || typeof address !== "object") {
+    return "Delivery address is required";
+  }
+
+  const requiredFields = [
+    "firstName",
+    "lastName",
+    "email",
+    "street",
+    "city",
+    "state",
+    "zipcode",
+    "country",
+    "phone",
+  ];
+
+  for (const field of requiredFields) {
+    if (!String(address[field] || "").trim()) {
+      return `${field} is required`;
+    }
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(address.email).trim())) {
+    return "Valid email is required";
+  }
+
+  if (!/^[0-9+\-\s()]{7,15}$/.test(String(address.phone).trim())) {
+    return "Valid phone number is required";
+  }
+
+  return "";
 };
 
 const sanitizePaymentDetails = (paymentDetails) => {
@@ -98,8 +137,12 @@ const normalizeOrderStatus = (status) => {
     return "Cancelled";
   }
 
-  if (status === "Out for delivery" || status === "Out for Delivery") {
-    return "Food Processing";
+  if (
+    status === "Out for delivery" ||
+    status === "Out for Delivery" ||
+    status === "Out For Delivery"
+  ) {
+    return "Out For Delivery";
   }
 
   return validOrderStatuses.has(status) ? status : "Pending";
@@ -179,10 +222,6 @@ const placeOrder = async (req, res) => {
   try {
     const userId = req.userId || req.body.userId;
     const normalizedItems = normalizeCartItems(req.body.items);
-    const clientItems = Array.isArray(req.body.items) ? req.body.items : [];
-    const clientItemById = new Map(
-      clientItems.map((item) => [toPlainId(item?._id || item?.id), item])
-    );
 
     if (!userId) {
       return res.json({ success: false, message: "Authentication failed" });
@@ -192,17 +231,25 @@ const placeOrder = async (req, res) => {
       return res.json({ success: false, message: "Cart is empty" });
     }
 
-    if (!req.body.address || typeof req.body.address !== "object") {
-      return res.json({ success: false, message: "Delivery address is required" });
+    const addressError = validateAddress(req.body.address);
+    if (addressError) {
+      return res.json({ success: false, message: addressError });
     }
 
-    const objectIds = normalizedItems
-      .map((item) => item.foodId)
-      .filter((id) => mongoose.Types.ObjectId.isValid(id));
+    const invalidFoodItem = normalizedItems.find(
+      (item) => !mongoose.Types.ObjectId.isValid(item.foodId)
+    );
 
-    const foodDocs = objectIds.length
-      ? await foodModel.find({ _id: { $in: objectIds } })
-      : [];
+    if (invalidFoodItem) {
+      return res.json({
+        success: false,
+        message: "Invalid item found in cart. Please refresh menu and try again",
+      });
+    }
+
+    const objectIds = normalizedItems.map((item) => item.foodId);
+
+    const foodDocs = await foodModel.find({ _id: { $in: objectIds } });
 
     const foodById = new Map(
       foodDocs.map((food) => [toPlainId(food._id), food])
@@ -229,36 +276,9 @@ const placeOrder = async (req, res) => {
         continue;
       }
 
-      // Fallback support for locally mocked catalog items (e.g., ids like "m1")
-      const clientItem = clientItemById.get(item.foodId);
-      const clientName = clientItem?.name;
-      const clientPrice = Number(clientItem?.price);
-      const clientImage = clientItem?.image || "";
-
-      if (
-        typeof clientName !== "string" ||
-        !clientName.trim() ||
-        !Number.isFinite(clientPrice) ||
-        clientPrice <= 0
-      ) {
-        return res.json({
-          success: false,
-          message: "Invalid item found in cart. Please refresh menu and try again",
-        });
-      }
-
-      const normalizedName = clientName.trim().slice(0, 80);
-      const normalizedPrice = Math.round(clientPrice);
-
-      const linePrice = normalizedPrice * item.quantity;
-      subtotal += linePrice;
-
-      validatedOrderItems.push({
-        _id: item.foodId,
-        name: normalizedName,
-        price: normalizedPrice,
-        image: typeof clientImage === "string" ? clientImage : "",
-        quantity: item.quantity,
+      return res.json({
+        success: false,
+        message: "Invalid item found in cart. Please refresh menu and try again",
       });
     }
 
@@ -329,7 +349,7 @@ const getPaymentInfo = async (req, res) => {
     const userId = req.userId || req.body.userId;
     const { orderId } = req.body;
 
-    if (!orderId) {
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
       return res.json({ success: false, message: "Order id is required" });
     }
 
@@ -369,7 +389,7 @@ const verifyOrder = async (req, res) => {
   try {
     const userId = req.userId || req.body.userId;
 
-    if (!orderId) {
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
       return res.json({ success: false, message: "Order id is required" });
     }
 
@@ -457,7 +477,7 @@ const cancelOrder = async (req, res) => {
     const userId = req.userId || req.body.userId;
     const { orderId } = req.body;
 
-    if (!orderId) {
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
       return res.status(400).json({ success: false, message: "Order id is required" });
     }
 
@@ -554,7 +574,7 @@ const updateStatus = async (req, res) => {
       return res.json({ success: false, message: "You are not an admin" });
     }
 
-    if (!orderId || !status) {
+    if (!mongoose.Types.ObjectId.isValid(orderId) || !status) {
       return res.json({ success: false, message: "Order id and status are required" });
     }
 
