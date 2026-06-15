@@ -34,7 +34,6 @@ couponSchema.pre("validate", function normalizeCode(next) {
   next();
 });
 
-couponSchema.index({ code: 1 }, { unique: true });
 couponSchema.index({ active: 1, expiryDate: 1 });
 
 const couponModel =
